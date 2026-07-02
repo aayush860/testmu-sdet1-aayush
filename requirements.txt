@@ -1,0 +1,12 @@
+pytest
+pytest-bdd
+pytest-html
+playwright
+requests
+pydantic
+langchain
+langchain-anthropic
+anthropic
+python-dotenv
+openpyxl
+pandas
