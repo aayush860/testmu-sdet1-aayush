@@ -1,0 +1,1351 @@
+{
+  "module": "ui",
+  "test_cases": [
+    {
+      "id": "UI-001",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "GET /: load login page",
+      "expected": "page renders with username field, password field, and login button visible and enabled",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-002",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST / (via form submission): login with standard_user and correct password",
+      "expected": "redirects to /inventory with no errors",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-003",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with locked_out_user and correct password",
+      "expected": "shows error banner \"Epic sadface: Sorry, this user has been locked out.\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-004",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with problem_user and correct password",
+      "expected": "redirects to /inventory with no errors (despite later visual bugs)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-005",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with performance_glitch_user and correct password",
+      "expected": "redirects to /inventory after a noticeable delay (simulated performance issue)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-006",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with error_user and correct password",
+      "expected": "redirects to /inventory with no immediate errors (errors surface later on actions)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-007",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with visual_user and correct password",
+      "expected": "redirects to /inventory with no immediate errors (layout issues surface later)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-008",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with valid username and wrong password",
+      "expected": "shows error banner \"Epic sadface: Username and password do not match any user in this service\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-009",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with wrong username and correct password",
+      "expected": "shows error banner \"Epic sadface: Username and password do not match any user in this service\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-010",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with wrong username and wrong password",
+      "expected": "shows error banner \"Epic sadface: Username and password do not match any user in this service\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-011",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with empty username and valid password",
+      "expected": "shows error banner \"Epic sadface: Username is required\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-012",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with valid username and empty password",
+      "expected": "shows error banner \"Epic sadface: Password is required\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-013",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with empty username and empty password",
+      "expected": "shows error banner \"Epic sadface: Username is required\" (username takes precedence)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-014",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with username containing leading/trailing spaces",
+      "expected": "trims spaces and logs in successfully if credentials are otherwise valid",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-015",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with password containing leading/trailing spaces",
+      "expected": "treats spaces as literal characters (does not trim) and fails if not exact match",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-016",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with username in mixed case (e.g. \"Standard_User\")",
+      "expected": "fails with \"do not match\" error (case-sensitive)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-017",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with password in mixed case",
+      "expected": "fails with \"do not match\" error (case-sensitive)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-018",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with HTML/script injection in username field",
+      "expected": "sanitizes input and shows \"do not match\" error (no XSS)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-019",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with HTML/script injection in password field",
+      "expected": "sanitizes input and shows \"do not match\" error (no XSS)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-020",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: submit login form via keyboard (Enter key)",
+      "expected": "behaves identically to button click",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-021",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: submit login form with disabled JavaScript",
+      "expected": "shows a static page or browser-native \"JavaScript required\" message (no graceful fallback)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-022",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: rapid repeated login attempts with standard_user",
+      "expected": "no lockout or throttling (static demo, no brute-force protection)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-023",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "POST /: login with non-existent account (e.g. \"fake_user\")",
+      "expected": "shows \"do not match\" error (no distinction between wrong user vs. wrong password)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-024",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "GET /inventory directly without login",
+      "expected": "redirects to / with no error (no deep linking)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-025",
+      "page": "login",
+      "category": "Login Page: Authentication & Validation",
+      "priority": "P1",
+      "title": "GET / after successful login",
+      "expected": "redirects to /inventory (session persists)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-026",
+      "page": "login",
+      "category": "Login Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P2",
+      "title": "POST /: forgot password link clicked",
+      "expected": "navigates to a password recovery flow (not present in demo)",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-027",
+      "page": "login",
+      "category": "Login Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P2",
+      "title": "POST /: session expires after inactivity",
+      "expected": "redirects to login with \"session expired\" message (no session expiry in demo)",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-028",
+      "page": "login",
+      "category": "Login Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P2",
+      "title": "POST /: account locked after 5 failed attempts",
+      "expected": "shows \"account locked\" error (only static locked_out_user exists)",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-029",
+      "page": "login",
+      "category": "Login Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P2",
+      "title": "POST /: CAPTCHA appears after 3 failed attempts",
+      "expected": "CAPTCHA challenge presented (no CAPTCHA in demo)",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-030",
+      "page": "login",
+      "category": "Login Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P2",
+      "title": "POST /: login with 2FA code",
+      "expected": "prompts for second factor (no 2FA in demo)",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-031",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: load page after login with standard_user",
+      "expected": "renders \"Products\" title, 6 product cards, sort dropdown, cart icon, and hamburger menu",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-032",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: load page after login with problem_user",
+      "expected": "renders page but with broken/mismatched product images",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-033",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: load page after login with performance_glitch_user",
+      "expected": "renders page after a noticeable delay",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-034",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: load page after login with error_user",
+      "expected": "renders page but triggers console errors on cart interactions",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-035",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: load page after login with visual_user",
+      "expected": "renders page but with layout quirks (e.g. misaligned elements)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-036",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: click hamburger menu",
+      "expected": "expands to show \"All Items\", \"About\", \"Logout\", \"Reset App State\" links",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-037",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: click \"Logout\" in hamburger menu",
+      "expected": "redirects to / and clears session",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-038",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: click \"Reset App State\" in hamburger menu",
+      "expected": "resets cart to empty and product buttons to \"Add to cart\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-039",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: click \"About\" in hamburger menu",
+      "expected": "navigates to Sauce Labs corporate site (external link)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-040",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: click \"All Items\" in hamburger menu",
+      "expected": "reloads /inventory (no change)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-041",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: click cart icon",
+      "expected": "navigates to /cart with no items (if cart is empty)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-042",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: click product name link",
+      "expected": "navigates to product detail page (e.g. /inventory-item.html?id=4)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-043",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: click \"Add to cart\" on a product",
+      "expected": "button text changes to \"Remove\" and cart badge increments by 1",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-044",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: click \"Remove\" on a product",
+      "expected": "button text changes to \"Add to cart\" and cart badge decrements by 1",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-045",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: add all 6 products to cart",
+      "expected": "cart badge shows \"6\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-046",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: remove all 6 products from cart",
+      "expected": "cart badge disappears (shows \"0\" or nothing)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-047",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: add a product, then reset app state",
+      "expected": "cart badge resets to 0 and button reverts to \"Add to cart\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-048",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: add a product, then logout and log back in",
+      "expected": "cart persists (session-based cart)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-049",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: add a product, then refresh page",
+      "expected": "cart state persists",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-050",
+      "page": "dashboard",
+      "category": "Inventory Page: Core Functionality & Navigation",
+      "priority": "P1",
+      "title": "GET /inventory: navigate to /cart, then back to /inventory",
+      "expected": "cart state persists",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-051",
+      "page": "dashboard",
+      "category": "Inventory Page: Sorting & Filtering",
+      "priority": "P1",
+      "title": "GET /inventory: sort dropdown set to \"Name (A to Z)\"",
+      "expected": "products display in alphabetical order: Backpack, Bike Light, Bolt T-Shirt, Fleece Jacket, Onesie, Test.allTheThings() T-Shirt",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-052",
+      "page": "dashboard",
+      "category": "Inventory Page: Sorting & Filtering",
+      "priority": "P1",
+      "title": "GET /inventory: sort dropdown set to \"Name (Z to A)\"",
+      "expected": "products display in reverse alphabetical order: Test.allTheThings() T-Shirt, Onesie, Fleece Jacket, Bolt T-Shirt, Bike Light, Backpack",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-053",
+      "page": "dashboard",
+      "category": "Inventory Page: Sorting & Filtering",
+      "priority": "P1",
+      "title": "GET /inventory: sort dropdown set to \"Price (low to high)\"",
+      "expected": "products display in ascending price order: Onesie ($7.99), Bike Light ($9.99), Bolt T-Shirt ($15.99), Test.allTheThings() T-Shirt ($15.99), Backpack ($29.99), Fleece Jacket ($49.99)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-054",
+      "page": "dashboard",
+      "category": "Inventory Page: Sorting & Filtering",
+      "priority": "P1",
+      "title": "GET /inventory: sort dropdown set to \"Price (high to low)\"",
+      "expected": "products display in descending price order: Fleece Jacket ($49.99), Backpack ($29.99), Bolt T-Shirt ($15.99), Test.allTheThings() T-Shirt ($15.99), Bike Light ($9.99), Onesie ($7.99)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-055",
+      "page": "dashboard",
+      "category": "Inventory Page: Sorting & Filtering",
+      "priority": "P1",
+      "title": "GET /inventory: sort dropdown changed via keyboard (arrow keys)",
+      "expected": "updates product order immediately",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-056",
+      "page": "dashboard",
+      "category": "Inventory Page: Sorting & Filtering",
+      "priority": "P1",
+      "title": "GET /inventory: sort dropdown changed via mouse click",
+      "expected": "updates product order immediately",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-057",
+      "page": "dashboard",
+      "category": "Inventory Page: Sorting & Filtering",
+      "priority": "P1",
+      "title": "GET /inventory: sort dropdown set to an invalid value via dev tools",
+      "expected": "defaults to \"Name (A to Z)\" and shows no error",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-058",
+      "page": "dashboard",
+      "category": "Inventory Page: Sorting & Filtering",
+      "priority": "P1",
+      "title": "GET /inventory: sort dropdown disabled via dev tools",
+      "expected": "no sorting occurs, products remain in default order",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-059",
+      "page": "dashboard",
+      "category": "Inventory Page: Sorting & Filtering",
+      "priority": "P1",
+      "title": "GET /inventory: sort dropdown removed via dev tools",
+      "expected": "products remain in default order, no errors",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-060",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory: Sauce Labs Backpack card - displays name \"Sauce Labs Backpack\", price \"$29.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Backpack\", price \"$29.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-061",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory-item.html?id=4: Sauce Labs Backpack detail page - displays name \"Sauce Labs Backpack\", price \"$29.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Backpack\", price \"$29.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-062",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /cart: Sauce Labs Backpack in cart - displays name \"Sauce Labs Backpack\", price \"$29.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Backpack\", price \"$29.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-063",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory: Sauce Labs Bike Light card - displays name \"Sauce Labs Bike Light\", price \"$9.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Bike Light\", price \"$9.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-064",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory-item.html?id=0: Sauce Labs Bike Light detail page - displays name \"Sauce Labs Bike Light\", price \"$9.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Bike Light\", price \"$9.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-065",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /cart: Sauce Labs Bike Light in cart - displays name \"Sauce Labs Bike Light\", price \"$9.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Bike Light\", price \"$9.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-066",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory: Sauce Labs Bolt T-Shirt card - displays name \"Sauce Labs Bolt T-Shirt\", price \"$15.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Bolt T-Shirt\", price \"$15.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-067",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory-item.html?id=1: Sauce Labs Bolt T-Shirt detail page - displays name \"Sauce Labs Bolt T-Shirt\", price \"$15.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Bolt T-Shirt\", price \"$15.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-068",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /cart: Sauce Labs Bolt T-Shirt in cart - displays name \"Sauce Labs Bolt T-Shirt\", price \"$15.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Bolt T-Shirt\", price \"$15.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-069",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory: Sauce Labs Fleece Jacket card - displays name \"Sauce Labs Fleece Jacket\", price \"$49.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Fleece Jacket\", price \"$49.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-070",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory-item.html?id=5: Sauce Labs Fleece Jacket detail page - displays name \"Sauce Labs Fleece Jacket\", price \"$49.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Fleece Jacket\", price \"$49.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-071",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /cart: Sauce Labs Fleece Jacket in cart - displays name \"Sauce Labs Fleece Jacket\", price \"$49.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Fleece Jacket\", price \"$49.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-072",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory: Sauce Labs Onesie card - displays name \"Sauce Labs Onesie\", price \"$7.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Onesie\", price \"$7.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-073",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory-item.html?id=2: Sauce Labs Onesie detail page - displays name \"Sauce Labs Onesie\", price \"$7.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Onesie\", price \"$7.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-074",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /cart: Sauce Labs Onesie in cart - displays name \"Sauce Labs Onesie\", price \"$7.99\", and correct image",
+      "expected": "displays name \"Sauce Labs Onesie\", price \"$7.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-075",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory: Test.allTheThings() T-Shirt (Red) card - displays name \"Test.allTheThings() T-Shirt (Red)\", price \"$15.99\", and correct image",
+      "expected": "displays name \"Test.allTheThings() T-Shirt (Red)\", price \"$15.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-076",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory-item.html?id=3: Test.allTheThings() T-Shirt (Red) detail page - displays name \"Test.allTheThings() T-Shirt (Red)\", price \"$15.99\", and correct image",
+      "expected": "displays name \"Test.allTheThings() T-Shirt (Red)\", price \"$15.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-077",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /cart: Test.allTheThings() T-Shirt (Red) in cart - displays name \"Test.allTheThings() T-Shirt (Red)\", price \"$15.99\", and correct image",
+      "expected": "displays name \"Test.allTheThings() T-Shirt (Red)\", price \"$15.99\", and correct image",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-078",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory: problem_user views product cards - images are broken or mismatched (e.g. Backpack shows Bike Light image)",
+      "expected": "images are broken or mismatched (e.g. Backpack shows Bike Light image)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-079",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /inventory-item.html?id=4: problem_user views Sauce Labs Backpack detail page - image is broken or mismatched",
+      "expected": "image is broken or mismatched",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-080",
+      "page": "dashboard",
+      "category": "Inventory Page: Data Accuracy & Consistency",
+      "priority": "P1",
+      "title": "GET /cart: problem_user views Sauce Labs Backpack in cart - image is broken or mismatched",
+      "expected": "image is broken or mismatched",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-081",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with \"viewer\" role",
+      "expected": "sees product grid but no \"Add to cart\" buttons",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-082",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with \"admin\" role",
+      "expected": "sees product grid plus admin controls (e.g. edit product)",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-083",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with \"warehouse\" role",
+      "expected": "sees product grid with stock levels",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-084",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with no permissions",
+      "expected": "redirected to access-denied page",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-085",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with expired subscription",
+      "expected": "sees banner \"Your subscription has expired\"",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-086",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with trial account",
+      "expected": "sees banner \"Trial expires in 3 days\"",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-087",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with low inventory",
+      "expected": "sees \"Low stock\" badge on products",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-088",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with backordered items",
+      "expected": "sees \"Backordered\" status on products",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-089",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with regional pricing",
+      "expected": "sees prices in local currency",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-090",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with regional availability",
+      "expected": "sees only products available in their region",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-091",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with personalized recommendations",
+      "expected": "sees \"Recommended for you\" section",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-092",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with saved filters",
+      "expected": "sees filters pre-applied",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-093",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with saved sort",
+      "expected": "sees sort pre-applied",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-094",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with dark mode enabled",
+      "expected": "sees dark-themed UI",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-095",
+      "page": "dashboard",
+      "category": "Inventory Page: Documented-but-Not-Executable Scenarios",
+      "priority": "P3",
+      "title": "GET /inventory: user with accessibility preferences",
+      "expected": "sees high-contrast or large-text UI",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "UI-096",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-step-one: load checkout step one",
+      "expected": "displays first name, last name, postal code fields, and \"Continue\" button",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-097",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "POST /checkout-step-one: submit with all fields valid",
+      "expected": "navigates to /checkout-step-two",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-098",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "POST /checkout-step-one: submit with empty first name",
+      "expected": "shows error \"First Name is required\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-099",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "POST /checkout-step-one: submit with empty last name",
+      "expected": "shows error \"Last Name is required\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-100",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "POST /checkout-step-one: submit with empty postal code",
+      "expected": "shows error \"Postal Code is required\"",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-101",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "POST /checkout-step-one: submit with HTML/script injection in fields",
+      "expected": "sanitizes input and shows validation errors (no XSS)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-102",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-step-two: load checkout step two",
+      "expected": "displays cart items, payment info, shipping info, subtotal, tax, and total",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-103",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-step-two: click \"Cancel\"",
+      "expected": "navigates to /inventory and clears checkout data",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-104",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-step-two: click \"Finish\"",
+      "expected": "navigates to /checkout-complete and clears cart",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-105",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-complete: load checkout complete",
+      "expected": "displays \"Thank you for your order!\" and \"Back Home\" button",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-106",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-complete: click \"Back Home\"",
+      "expected": "navigates to /inventory",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-107",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-complete: refresh page",
+      "expected": "displays order confirmation again (no resubmission)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-108",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-step-one: navigate to page without items in cart",
+      "expected": "redirects to /cart with no error",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-109",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-step-two: navigate to page without completing step one",
+      "expected": "redirects to /checkout-step-one with no error",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-110",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-complete: navigate to page without completing checkout",
+      "expected": "redirects to /cart with no error",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-111",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-step-one: error_user submits form",
+      "expected": "triggers console errors (simulated bug)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-112",
+      "page": "dashboard",
+      "category": "Checkout Flow: Core Functionality",
+      "priority": "P1",
+      "title": "GET /checkout-step-two: error_user clicks \"Finish\"",
+      "expected": "triggers console errors (simulated bug)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-113",
+      "page": "login",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /: login page - all form fields have associated labels, no missing alt text, keyboard-navigable",
+      "expected": "all form fields have associated labels, no missing alt text, keyboard-navigable",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-114",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /inventory: inventory page - all interactive elements have accessible names, no missing alt text, keyboard-navigable",
+      "expected": "all interactive elements have accessible names, no missing alt text, keyboard-navigable",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-115",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /inventory: inventory page - screen reader announces product names, prices, and button states",
+      "expected": "screen reader announces product names, prices, and button states",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-116",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /inventory: inventory page - high-contrast mode enabled, all text and interactive elements remain visible",
+      "expected": "high-contrast mode enabled, all text and interactive elements remain visible",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-117",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /inventory: inventory page - zoom level 200%, no overlapping elements, no horizontal scrolling",
+      "expected": "zoom level 200%, no overlapping elements, no horizontal scrolling",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-118",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /inventory: inventory page - keyboard navigation follows logical tab order",
+      "expected": "keyboard navigation follows logical tab order",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-119",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /inventory: inventory page - all images have meaningful alt text (e.g. \"Sauce Labs Backpack\")",
+      "expected": "all images have meaningful alt text (e.g. \"Sauce Labs Backpack\")",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-120",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /inventory: inventory page - all buttons have discernible text (no icon-only buttons without labels)",
+      "expected": "all buttons have discernible text (no icon-only buttons without labels)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-121",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /inventory: inventory page - all form controls have associated labels (e.g. sort dropdown)",
+      "expected": "all form controls have associated labels (e.g. sort dropdown)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-122",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /cart: cart page - all interactive elements have accessible names, no missing alt text, keyboard-navigable",
+      "expected": "all interactive elements have accessible names, no missing alt text, keyboard-navigable",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-123",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /checkout-step-one: checkout page - all form fields have associated labels, keyboard-navigable",
+      "expected": "all form fields have associated labels, keyboard-navigable",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-124",
+      "page": "login",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /: login page - error messages are announced by screen readers",
+      "expected": "error messages are announced by screen readers",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-125",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /inventory: inventory page - error messages (e.g. from error_user) are announced by screen readers",
+      "expected": "error messages (e.g. from error_user) are announced by screen readers",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "UI-126",
+      "page": "login",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /: login page - sufficient color contrast for all text and interactive elements",
+      "expected": "sufficient color contrast for all text and interactive elements",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "UI-127",
+      "page": "dashboard",
+      "category": "Accessibility & Compliance",
+      "priority": "P2",
+      "title": "GET /inventory: inventory page - sufficient color contrast for all text and interactive elements",
+      "expected": "sufficient color contrast for all text and interactive elements",
+      "executable": true,
+      "tags": []
+    }
+  ]
+}
