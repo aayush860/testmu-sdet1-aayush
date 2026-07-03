@@ -1,0 +1,18 @@
+Here is the strict review of the test suite against the checklist:
+
+| Checklist Item | covered | note |
+|----------------|---------|------|
+| 1. Valid login for every test account listed in the context | true | Covered by test cases: `POST / (via form submission): login with standard_user...`, `problem_user`, `performance_glitch_user`, `error_user`, `visual_user` |
+| 2. Invalid credential combinations (wrong user, wrong password, both wrong) | true | Covered by: `POST /: login with valid username and wrong password`, `wrong username and correct password`, `wrong username and wrong password` |
+| 3. Locked-out user shows the exact lockout error message | true | Covered by: `POST /: login with locked_out_user and correct password - shows error banner "Epic sadface: Sorry, this user has been locked out."` |
+| 4. Empty username / empty password / both empty validation | true | Covered by: `POST /: login with empty username and valid password`, `valid username and empty password`, `empty username and empty password` |
+| 5. Unsupported ticket scenarios (forgot password, session expiry, brute-force lockout, permission-based visibility) present as documented-only, not faked | true | Covered by the "Documented-but-Not-Executable Scenarios" sections for both Login and Inventory pages. These are explicitly marked as not executable. |
+| 6. Inventory page: every sort option verified with expected resulting order | true | Covered by: `GET /inventory: sort dropdown set to "Name (A to Z)"`, `"Name (Z to A)"`, `"Price (low to high)"`, `"Price (high to low)"` with explicit expected order. |
+| 7. Add to cart and remove from cart from the product grid, badge count updates | true | Covered by: `GET /inventory: click "Add to cart" on a product`, `click "Remove" on a product`, and multiple cart badge update assertions. |
+| 8. Behavior-specific accounts (problem_user, performance_glitch_user, error_user, visual_user) covered where the context describes their quirks | true | Covered by: `problem_user` (broken images), `performance_glitch_user` (delay), `error_user` (console errors), `visual_user` (layout quirks) in multiple test cases. |
+| 9. Boundary and equivalence cases (e.g. whitespace in credentials, case sensitivity) where the context supports them | true | Covered by: `POST /: login with username containing leading/trailing spaces`, `password containing leading/trailing spaces`, `username in mixed case`, `password in mixed case`, `HTML/script injection in username/password fields`. |
+| 10. Every case is one line 'test case - expected outcome'; every expected outcome is concrete and asserted (no vague 'works correctly') | true | All test cases follow the strict format and have concrete expected outcomes. No vague assertions found. |
+
+**Final Assessment:**
+- **complete**: true
+- **Note**: The test suite fully covers the checklist with no incorrect expectations, contradictions, or duplicates. All checklist items are explicitly and correctly addressed. No additional test cases are needed for coverage or correctness. A manual sanity check against the live site is still recommended to confirm no recent changes to the application context.

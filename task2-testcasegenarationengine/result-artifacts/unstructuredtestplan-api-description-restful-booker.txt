@@ -1,0 +1,123 @@
+# **Regression Test Plan for Restful Booker API**
+
+---
+
+## **Core Functionality**
+Basic successful operations for booking lifecycle (create, retrieve, update, delete) and authentication. These are **P1** — must pass for the API to be considered functional.
+
+- POST /booking: create booking with all valid fields (firstname="John", lastname="Doe", totalprice=100, depositpaid=true, bookingdates={"checkin":"2024-01-01","checkout":"2024-01-02"}, additionalneeds="Breakfast") - 200 with bookingid and echoed booking body matching input
+- POST /booking: create booking with minimum required fields (firstname="Jane", lastname="Smith", totalprice=50, depositpaid=false, bookingdates={"checkin":"2024-02-01","checkout":"2024-02-02"}) - 200 with bookingid and echoed booking body (additionalneeds omitted)
+- GET /booking: retrieve all booking IDs without filters - 200 with non-empty array of bookingid objects
+- GET /booking/:id: retrieve existing booking by valid ID - 200 with full booking object matching creation input
+- PUT /booking/:id: full update of existing booking with valid auth (all fields changed) - 200 with updated booking object matching input
+- PATCH /booking/:id: partial update of existing booking with valid auth (only firstname changed) - 200 with updated booking object (only firstname changed, other fields unchanged)
+- DELETE /booking/:id: delete existing booking with valid auth - 201 Created
+- POST /auth: authenticate with valid credentials (username="admin", password="password123") - 200 with token in response body
+- GET /ping: health check - 201 Created
+
+---
+
+## **Authentication & Authorization**
+Validation of auth mechanisms, edge cases, and quirks. **P1** for secured endpoints.
+
+- POST /auth: authenticate with invalid username (username="wrong", password="password123") - 200 with "Bad credentials" in response body (not 4xx)
+- POST /auth: authenticate with invalid password (username="admin", password="wrong") - 200 with "Bad credentials" in response body (not 4xx)
+- PUT /booking/:id: attempt full update without auth - 403 Forbidden
+- PUT /booking/:id: attempt full update with invalid token (Cookie: token="invalid") - 403 Forbidden
+- PUT /booking/:id: attempt full update with invalid Basic auth (Authorization: Basic invalid) - 403 Forbidden
+- PATCH /booking/:id: attempt partial update without auth - 403 Forbidden
+- PATCH /booking/:id: attempt partial update with invalid token - 403 Forbidden
+- DELETE /booking/:id: attempt delete without auth - 403 Forbidden
+- DELETE /booking/:id: attempt delete with invalid token - 403 Forbidden
+
+---
+
+## **Query Filtering & Retrieval**
+Validation of filtering logic and edge cases for GET /booking. **P2** — important for data accuracy but not blocking.
+
+- GET /booking: filter by firstname (firstname="John") - 200 with array of bookingid objects where firstname matches exactly
+- GET /booking: filter by lastname (lastname="Doe") - 200 with array of bookingid objects where lastname matches exactly
+- GET /booking: filter by checkin date (checkin="2024-01-01") - 200 with array of bookingid objects where checkin >= provided date
+- GET /booking: filter by checkout date (checkout="2024-01-02") - 200 with array of bookingid objects where checkout >= provided date
+- GET /booking: filter by multiple fields (firstname="John", lastname="Doe") - 200 with array of bookingid objects matching all filters
+- GET /booking: filter by non-existent firstname - 200 with empty array
+- GET /booking: filter by invalid date format (checkin="01-01-2024") - 400 Bad Request or 200 with empty array (behavior not specified, worth testing)
+- GET /booking/:id: retrieve non-existent booking ID - 404 Not Found
+
+---
+
+## **Input Validation & Schema Compliance**
+Validation of field types, boundaries, and schema adherence. **P2** — ensures data integrity.
+
+- POST /booking: create booking with missing firstname - 200 with bookingid (lenient validation, but firstname should be empty string or omitted)
+- POST /booking: create booking with missing lastname - 200 with bookingid (lenient validation, but lastname should be empty string or omitted)
+- POST /booking: create booking with missing totalprice - 200 with bookingid (totalprice defaults to 0 or null)
+- POST /booking: create booking with missing depositpaid - 200 with bookingid (depositpaid defaults to false or null)
+- POST /booking: create booking with missing bookingdates - 400 Bad Request or 200 with malformed booking (behavior not specified, worth testing)
+- POST /booking: create booking with invalid totalprice (string "100") - 200 with bookingid (lenient type coercion)
+- POST /booking: create booking with invalid depositpaid (string "true") - 200 with bookingid (lenient type coercion)
+- POST /booking: create booking with invalid checkin date format (checkin="01-01-2024") - 400 Bad Request or 200 with malformed booking (behavior not specified)
+- POST /booking: create booking with checkout before checkin - 200 with bookingid (no validation, but logically invalid)
+- POST /booking: create booking with negative totalprice - 200 with bookingid (no validation)
+- POST /booking: create booking with extremely large totalprice (e.g., 9999999999) - 200 with bookingid (no validation)
+- PUT /booking/:id: full update with missing fields (e.g., omit firstname) - 400 Bad Request or 200 with malformed booking (behavior not specified)
+- PATCH /booking/:id: partial update with invalid field type (e.g., totalprice="100") - 200 with bookingid (lenient type coercion)
+- GET /booking/:id: retrieve booking with malformed ID (e.g., "abc") - 404 Not Found
+
+---
+
+## **Content Negotiation & Media Types**
+Validation of supported content types and response formats. **P2** — ensures API flexibility.
+
+- POST /booking: create booking with Content-Type: application/xml and valid XML body - 200 with bookingid and echoed booking body in XML
+- POST /booking: create booking with Content-Type: application/x-www-form-urlencoded and valid form data - 200 with bookingid and echoed booking body
+- GET /booking/:id: retrieve booking with Accept: application/xml - 200 with booking object in XML format
+- POST /booking: create booking with unsupported Content-Type (e.g., application/json-patch+json) - 415 Unsupported Media Type
+- GET /booking/:id: retrieve booking with unsupported Accept header (e.g., application/pdf) - 406 Not Acceptable
+
+---
+
+## **Error Handling & Edge Cases**
+Validation of error responses, quirks, and edge cases. **P2** — ensures robustness.
+
+- DELETE /booking/:id: delete non-existent booking ID - 405 Method Not Allowed (not 404)
+- PUT /booking/:id: full update on non-existent booking ID with valid auth - 404 Not Found or 405 Method Not Allowed (behavior not specified, worth testing)
+- PATCH /booking/:id: partial update on non-existent booking ID with valid auth - 404 Not Found or 405 Method Not Allowed (behavior not specified, worth testing)
+- POST /booking: create booking with empty body - 400 Bad Request
+- POST /booking: create booking with malformed JSON - 400 Bad Request
+- GET /booking/:id: retrieve booking with ID as float (e.g., 1.5) - 404 Not Found
+- GET /booking/:id: retrieve booking with ID as negative number (e.g., -1) - 404 Not Found
+- GET /booking/:id: retrieve booking with ID as zero (e.g., 0) - 404 Not Found
+
+---
+
+## **Idempotency & State Transitions**
+Validation of idempotent operations and state consistency. **P2** — ensures predictable behavior.
+
+- POST /booking: create identical bookings twice - 200 with different bookingids (not idempotent)
+- PUT /booking/:id: full update twice with same body - 200 with same booking object (idempotent)
+- PATCH /booking/:id: partial update twice with same body - 200 with same booking object (idempotent)
+- DELETE /booking/:id: delete same booking twice - first 201 Created, second 405 Method Not Allowed
+- GET /booking/:id: retrieve booking after deletion - 404 Not Found
+- PUT /booking/:id: full update after deletion - 404 Not Found or 405 Method Not Allowed (behavior not specified)
+- PATCH /booking/:id: partial update after deletion - 404 Not Found or 405 Method Not Allowed (behavior not specified)
+
+---
+
+## **Rate Limiting & Performance (Documented but Not Executable)**
+Validation of rate-limiting behavior (not implemented in live target). **P3** — informational only.
+
+- POST /booking: create 100 bookings in rapid succession - 200 for all requests (no rate limiting)
+- GET /booking: send 1000 requests in rapid succession - 200 for all requests (no rate limiting)
+- POST /auth: authenticate 100 times in rapid succession - 200 for all requests (no rate limiting)
+
+---
+
+## **Regression & Backward Compatibility**
+Validation of unchanged behavior after updates. **P1** — ensures stability.
+
+- POST /booking: create booking with all fields (regression test for schema changes) - 200 with bookingid and echoed booking body matching input
+- GET /booking/:id: retrieve booking (regression test for retrieval consistency) - 200 with full booking object matching creation input
+- PUT /booking/:id: full update (regression test for update consistency) - 200 with updated booking object matching input
+- DELETE /booking/:id: delete booking (regression test for deletion consistency) - 201 Created
+- POST /auth: authenticate (regression test for auth consistency) - 200 with token in response body

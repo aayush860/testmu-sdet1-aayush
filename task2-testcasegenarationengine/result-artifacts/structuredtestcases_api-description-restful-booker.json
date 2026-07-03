@@ -1,0 +1,751 @@
+{
+  "module": "api",
+  "test_cases": [
+    {
+      "id": "API-001",
+      "endpoint": "POST /booking",
+      "category": "Core Functionality",
+      "priority": "P1",
+      "title": "create booking with all valid fields (firstname=\"John\", lastname=\"Doe\", totalprice=100, depositpaid=true, bookingdates={\"checkin\":\"2024-01-01\",\"checkout\":\"2024-01-02\"}, additionalneeds=\"Breakfast\")",
+      "expected": "200 with bookingid and echoed booking body matching input",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-002",
+      "endpoint": "POST /booking",
+      "category": "Core Functionality",
+      "priority": "P1",
+      "title": "create booking with minimum required fields (firstname=\"Jane\", lastname=\"Smith\", totalprice=50, depositpaid=false, bookingdates={\"checkin\":\"2024-02-01\",\"checkout\":\"2024-02-02\"})",
+      "expected": "200 with bookingid and echoed booking body (additionalneeds omitted)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-003",
+      "endpoint": "GET /booking",
+      "category": "Core Functionality",
+      "priority": "P1",
+      "title": "retrieve all booking IDs without filters",
+      "expected": "200 with non-empty array of bookingid objects",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-004",
+      "endpoint": "GET /booking/:id",
+      "category": "Core Functionality",
+      "priority": "P1",
+      "title": "retrieve existing booking by valid ID",
+      "expected": "200 with full booking object matching creation input",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-005",
+      "endpoint": "PUT /booking/:id",
+      "category": "Core Functionality",
+      "priority": "P1",
+      "title": "full update of existing booking with valid auth (all fields changed)",
+      "expected": "200 with updated booking object matching input",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-006",
+      "endpoint": "PATCH /booking/:id",
+      "category": "Core Functionality",
+      "priority": "P1",
+      "title": "partial update of existing booking with valid auth (only firstname changed)",
+      "expected": "200 with updated booking object (only firstname changed, other fields unchanged)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-007",
+      "endpoint": "DELETE /booking/:id",
+      "category": "Core Functionality",
+      "priority": "P1",
+      "title": "delete existing booking with valid auth",
+      "expected": "201 Created",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-008",
+      "endpoint": "POST /auth",
+      "category": "Core Functionality",
+      "priority": "P1",
+      "title": "authenticate with valid credentials (username=\"admin\", password=\"password123\")",
+      "expected": "200 with token in response body",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-009",
+      "endpoint": "GET /ping",
+      "category": "Core Functionality",
+      "priority": "P1",
+      "title": "health check",
+      "expected": "201 Created",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-010",
+      "endpoint": "POST /auth",
+      "category": "Authentication & Authorization",
+      "priority": "P1",
+      "title": "authenticate with invalid username (username=\"wrong\", password=\"password123\")",
+      "expected": "200 with \"Bad credentials\" in response body (not 4xx)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "API-011",
+      "endpoint": "POST /auth",
+      "category": "Authentication & Authorization",
+      "priority": "P1",
+      "title": "authenticate with invalid password (username=\"admin\", password=\"wrong\")",
+      "expected": "200 with \"Bad credentials\" in response body (not 4xx)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "API-012",
+      "endpoint": "PUT /booking/:id",
+      "category": "Authentication & Authorization",
+      "priority": "P1",
+      "title": "attempt full update without auth",
+      "expected": "403 Forbidden",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-013",
+      "endpoint": "PUT /booking/:id",
+      "category": "Authentication & Authorization",
+      "priority": "P1",
+      "title": "attempt full update with invalid token (Cookie: token=\"invalid\")",
+      "expected": "403 Forbidden",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-014",
+      "endpoint": "PUT /booking/:id",
+      "category": "Authentication & Authorization",
+      "priority": "P1",
+      "title": "attempt full update with invalid Basic auth (Authorization: Basic invalid)",
+      "expected": "403 Forbidden",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-015",
+      "endpoint": "PATCH /booking/:id",
+      "category": "Authentication & Authorization",
+      "priority": "P1",
+      "title": "attempt partial update without auth",
+      "expected": "403 Forbidden",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-016",
+      "endpoint": "PATCH /booking/:id",
+      "category": "Authentication & Authorization",
+      "priority": "P1",
+      "title": "attempt partial update with invalid token",
+      "expected": "403 Forbidden",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-017",
+      "endpoint": "DELETE /booking/:id",
+      "category": "Authentication & Authorization",
+      "priority": "P1",
+      "title": "attempt delete without auth",
+      "expected": "403 Forbidden",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-018",
+      "endpoint": "DELETE /booking/:id",
+      "category": "Authentication & Authorization",
+      "priority": "P1",
+      "title": "attempt delete with invalid token",
+      "expected": "403 Forbidden",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-019",
+      "endpoint": "GET /booking",
+      "category": "Query Filtering & Retrieval",
+      "priority": "P2",
+      "title": "filter by firstname (firstname=\"John\")",
+      "expected": "200 with array of bookingid objects where firstname matches exactly",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-020",
+      "endpoint": "GET /booking",
+      "category": "Query Filtering & Retrieval",
+      "priority": "P2",
+      "title": "filter by lastname (lastname=\"Doe\")",
+      "expected": "200 with array of bookingid objects where lastname matches exactly",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-021",
+      "endpoint": "GET /booking",
+      "category": "Query Filtering & Retrieval",
+      "priority": "P2",
+      "title": "filter by checkin date (checkin=\"2024-01-01\")",
+      "expected": "200 with array of bookingid objects where checkin >= provided date",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-022",
+      "endpoint": "GET /booking",
+      "category": "Query Filtering & Retrieval",
+      "priority": "P2",
+      "title": "filter by checkout date (checkout=\"2024-01-02\")",
+      "expected": "200 with array of bookingid objects where checkout >= provided date",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-023",
+      "endpoint": "GET /booking",
+      "category": "Query Filtering & Retrieval",
+      "priority": "P2",
+      "title": "filter by multiple fields (firstname=\"John\", lastname=\"Doe\")",
+      "expected": "200 with array of bookingid objects matching all filters",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-024",
+      "endpoint": "GET /booking",
+      "category": "Query Filtering & Retrieval",
+      "priority": "P2",
+      "title": "filter by non-existent firstname",
+      "expected": "200 with empty array",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-025",
+      "endpoint": "GET /booking",
+      "category": "Query Filtering & Retrieval",
+      "priority": "P2",
+      "title": "filter by invalid date format (checkin=\"01-01-2024\")",
+      "expected": "400 Bad Request or 200 with empty array (behavior not specified, worth testing)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-026",
+      "endpoint": "GET /booking/:id",
+      "category": "Query Filtering & Retrieval",
+      "priority": "P2",
+      "title": "retrieve non-existent booking ID",
+      "expected": "404 Not Found",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-027",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with missing firstname",
+      "expected": "400 Bad Request (strict validation for required field)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-028",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with missing lastname",
+      "expected": "400 Bad Request (strict validation for required field)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-029",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with missing totalprice",
+      "expected": "400 Bad Request (strict validation for required field)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-030",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with missing depositpaid",
+      "expected": "400 Bad Request (strict validation for required field)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-031",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with missing bookingdates",
+      "expected": "400 Bad Request (strict validation for required field)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-032",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with missing checkin in bookingdates",
+      "expected": "400 Bad Request (strict validation for required subfield)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-033",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with missing checkout in bookingdates",
+      "expected": "400 Bad Request (strict validation for required subfield)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-034",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with invalid totalprice (string \"100\")",
+      "expected": "400 Bad Request (strict type validation)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-035",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with invalid depositpaid (string \"true\")",
+      "expected": "400 Bad Request (strict type validation)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-036",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with invalid checkin date format (checkin=\"01-01-2024\")",
+      "expected": "400 Bad Request (strict date format validation)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-037",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with checkout before checkin",
+      "expected": "400 Bad Request (logical date validation)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-038",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with negative totalprice",
+      "expected": "400 Bad Request (boundary validation)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-039",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with extremely large totalprice (e.g., 9999999999)",
+      "expected": "200 with bookingid (no validation, but worth testing)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-040",
+      "endpoint": "PUT /booking/:id",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "full update with missing fields (e.g., omit firstname)",
+      "expected": "400 Bad Request (strict validation for required fields)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-041",
+      "endpoint": "PATCH /booking/:id",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "partial update with invalid field type (e.g., totalprice=\"100\")",
+      "expected": "400 Bad Request (strict type validation)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-042",
+      "endpoint": "GET /booking/:id",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "retrieve booking with malformed ID (e.g., \"abc\")",
+      "expected": "404 Not Found",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-043",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with empty string for firstname",
+      "expected": "400 Bad Request (boundary validation)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-044",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with empty string for lastname",
+      "expected": "400 Bad Request (boundary validation)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-045",
+      "endpoint": "POST /booking",
+      "category": "Input Validation & Schema Compliance",
+      "priority": "P2",
+      "title": "create booking with empty string for additionalneeds",
+      "expected": "200 with bookingid (lenient validation, but worth testing)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-046",
+      "endpoint": "POST /booking",
+      "category": "Content Negotiation & Media Types",
+      "priority": "P2",
+      "title": "create booking with Content-Type: application/xml and valid XML body",
+      "expected": "200 with bookingid and echoed booking body in XML",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-047",
+      "endpoint": "POST /booking",
+      "category": "Content Negotiation & Media Types",
+      "priority": "P2",
+      "title": "create booking with Content-Type: application/x-www-form-urlencoded and valid form data",
+      "expected": "200 with bookingid and echoed booking body",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-048",
+      "endpoint": "GET /booking/:id",
+      "category": "Content Negotiation & Media Types",
+      "priority": "P2",
+      "title": "retrieve booking with Accept: application/xml",
+      "expected": "200 with booking object in XML format",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-049",
+      "endpoint": "POST /booking",
+      "category": "Content Negotiation & Media Types",
+      "priority": "P2",
+      "title": "create booking with unsupported Content-Type (e.g., application/json-patch+json)",
+      "expected": "415 Unsupported Media Type",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-050",
+      "endpoint": "GET /booking/:id",
+      "category": "Content Negotiation & Media Types",
+      "priority": "P2",
+      "title": "retrieve booking with unsupported Accept header (e.g., application/pdf)",
+      "expected": "406 Not Acceptable",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-051",
+      "endpoint": "DELETE /booking/:id",
+      "category": "Error Handling & Edge Cases",
+      "priority": "P2",
+      "title": "delete non-existent booking ID",
+      "expected": "405 Method Not Allowed (not 404)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "API-052",
+      "endpoint": "PUT /booking/:id",
+      "category": "Error Handling & Edge Cases",
+      "priority": "P2",
+      "title": "full update on non-existent booking ID with valid auth",
+      "expected": "405 Method Not Allowed (known quirk, not 404)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "API-053",
+      "endpoint": "PATCH /booking/:id",
+      "category": "Error Handling & Edge Cases",
+      "priority": "P2",
+      "title": "partial update on non-existent booking ID with valid auth",
+      "expected": "405 Method Not Allowed (known quirk, not 404)",
+      "executable": true,
+      "tags": [
+        "quirk"
+      ]
+    },
+    {
+      "id": "API-054",
+      "endpoint": "POST /booking",
+      "category": "Error Handling & Edge Cases",
+      "priority": "P2",
+      "title": "create booking with empty body",
+      "expected": "400 Bad Request",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-055",
+      "endpoint": "POST /booking",
+      "category": "Error Handling & Edge Cases",
+      "priority": "P2",
+      "title": "create booking with malformed JSON",
+      "expected": "400 Bad Request",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-056",
+      "endpoint": "GET /booking/:id",
+      "category": "Error Handling & Edge Cases",
+      "priority": "P2",
+      "title": "retrieve booking with ID as float (e.g., 1.5)",
+      "expected": "404 Not Found",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-057",
+      "endpoint": "GET /booking/:id",
+      "category": "Error Handling & Edge Cases",
+      "priority": "P2",
+      "title": "retrieve booking with ID as negative number (e.g., -1)",
+      "expected": "404 Not Found",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-058",
+      "endpoint": "GET /booking/:id",
+      "category": "Error Handling & Edge Cases",
+      "priority": "P2",
+      "title": "retrieve booking with ID as zero (e.g., 0)",
+      "expected": "404 Not Found",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-059",
+      "endpoint": "POST /booking",
+      "category": "Idempotency & State Transitions",
+      "priority": "P2",
+      "title": "create identical bookings twice",
+      "expected": "200 with different bookingids (not idempotent)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-060",
+      "endpoint": "PUT /booking/:id",
+      "category": "Idempotency & State Transitions",
+      "priority": "P2",
+      "title": "full update twice with same body",
+      "expected": "200 with same booking object (idempotent)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-061",
+      "endpoint": "PATCH /booking/:id",
+      "category": "Idempotency & State Transitions",
+      "priority": "P2",
+      "title": "partial update twice with same body",
+      "expected": "200 with same booking object (idempotent)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-062",
+      "endpoint": "DELETE /booking/:id",
+      "category": "Idempotency & State Transitions",
+      "priority": "P2",
+      "title": "delete same booking twice",
+      "expected": "first 201 Created, second 405 Method Not Allowed",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-063",
+      "endpoint": "GET /booking/:id",
+      "category": "Idempotency & State Transitions",
+      "priority": "P2",
+      "title": "retrieve booking after deletion",
+      "expected": "404 Not Found",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-064",
+      "endpoint": "PUT /booking/:id",
+      "category": "Idempotency & State Transitions",
+      "priority": "P2",
+      "title": "full update after deletion",
+      "expected": "405 Method Not Allowed",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-065",
+      "endpoint": "PATCH /booking/:id",
+      "category": "Idempotency & State Transitions",
+      "priority": "P2",
+      "title": "partial update after deletion",
+      "expected": "405 Method Not Allowed",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-066",
+      "endpoint": "POST /booking",
+      "category": "Rate Limiting & Performance (Documented but Not Executable)",
+      "priority": "P3",
+      "title": "create 100 bookings in rapid succession",
+      "expected": "200 for all requests (no rate limiting)",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "API-067",
+      "endpoint": "GET /booking",
+      "category": "Rate Limiting & Performance (Documented but Not Executable)",
+      "priority": "P3",
+      "title": "send 1000 requests in rapid succession",
+      "expected": "200 for all requests (no rate limiting)",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "API-068",
+      "endpoint": "POST /auth",
+      "category": "Rate Limiting & Performance (Documented but Not Executable)",
+      "priority": "P3",
+      "title": "authenticate 100 times in rapid succession",
+      "expected": "200 for all requests (no rate limiting)",
+      "executable": false,
+      "tags": [
+        "documented-only"
+      ]
+    },
+    {
+      "id": "API-069",
+      "endpoint": "POST /booking",
+      "category": "Regression & Backward Compatibility",
+      "priority": "P1",
+      "title": "create booking with all fields (regression test for schema changes)",
+      "expected": "200 with bookingid and echoed booking body matching input",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-070",
+      "endpoint": "GET /booking/:id",
+      "category": "Regression & Backward Compatibility",
+      "priority": "P1",
+      "title": "retrieve booking (regression test for retrieval consistency)",
+      "expected": "200 with full booking object matching creation input and schema validation (e.g., all fields present, correct types)",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-071",
+      "endpoint": "PUT /booking/:id",
+      "category": "Regression & Backward Compatibility",
+      "priority": "P1",
+      "title": "full update (regression test for update consistency)",
+      "expected": "200 with updated booking object matching input and schema validation",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-072",
+      "endpoint": "DELETE /booking/:id",
+      "category": "Regression & Backward Compatibility",
+      "priority": "P1",
+      "title": "delete booking (regression test for deletion consistency)",
+      "expected": "201 Created",
+      "executable": true,
+      "tags": []
+    },
+    {
+      "id": "API-073",
+      "endpoint": "POST /auth",
+      "category": "Regression & Backward Compatibility",
+      "priority": "P1",
+      "title": "authenticate (regression test for auth consistency)",
+      "expected": "200 with token in response body and schema validation (e.g., token is non-empty string)",
+      "executable": true,
+      "tags": []
+    }
+  ]
+}

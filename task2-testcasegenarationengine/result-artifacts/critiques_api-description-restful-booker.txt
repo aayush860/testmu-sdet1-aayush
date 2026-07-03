@@ -1,0 +1,24 @@
+Here is the strict review of the test suite against the checklist:
+
+| Checklist Item | covered | note |
+|----------------|---------|------|
+| 1. Auth token creation with valid credentials | true | Covered by test `POST /auth: authenticate with valid credentials` |
+| 2. Bad /auth credentials return 200 with reason (known quirk), not 401 | true | Covered by tests `POST /auth: authenticate with invalid username` and `POST /auth: authenticate with invalid password` |
+| 3. Token usage across protected endpoints (PUT, PATCH, DELETE) | true | Covered by tests `PUT /booking/:id: full update of existing booking with valid auth`, `PATCH /booking/:id: partial update of existing booking with valid auth`, `DELETE /booking/:id: delete existing booking with valid auth` |
+| 4. Missing/invalid token on protected endpoints returns 403 (known quirk) | true | Covered by tests for PUT, PATCH, DELETE with missing/invalid auth (e.g., `PUT /booking/:id: attempt full update without auth`) |
+| 5. DELETE on non-existent id returns 405 (known quirk), not 404 | true | Covered by test `DELETE /booking/:id: delete non-existent booking ID` |
+| 6. POST /booking required-field validation, one case per field | false | Missing explicit validation for each required field (e.g., no test for missing `bookingdates` or its subfields). Tests like `POST /booking: create booking with missing firstname` are lenient and do not assert strict validation. |
+| 7. POST /booking boundary values (dates, empty strings, wrong types) | false | Missing boundary tests for dates (e.g., `checkin` = `checkout`, invalid date formats), empty strings, and wrong types (e.g., `totalprice` as string). Some tests touch on wrong types but do not assert strict validation. |
+| 8. GET /booking filters: by name, by date range, combined, no-match | true | Covered by tests for `firstname`, `lastname`, `checkin`, `checkout`, combined filters, and no-match scenarios. |
+| 9. GET /booking/:id existing and non-existent id | true | Covered by `GET /booking/:id: retrieve existing booking by valid ID` and `GET /booking/:id: retrieve non-existent booking ID`. |
+| 10. Response schema consistency checks across all endpoints | false | No explicit schema validation (e.g., JSON Schema assertions) for responses. Tests assert specific fields but do not validate the entire schema. |
+| 11. Rate limiting documented as absent per context (documented-only, not faked) | true | Covered by tests under "Rate Limiting & Performance" section, which document the absence of rate limiting. |
+| 12. Every case names its endpoint (method + path) and asserts a concrete status code and/or body expectation | true | All tests explicitly name the endpoint and assert status codes/body expectations. |
+
+**Additional Issues Found:**
+- **Incorrect Expectations:** Some tests (e.g., `POST /booking: create booking with missing bookingdates`) assume lenient behavior but do not align with the checklist's requirement for strict validation (item 6). The API's leniency is noted, but the checklist expects validation tests.
+- **Missing Scenarios:** No test for `PUT`/`PATCH` on non-existent IDs (only `DELETE` is covered for 405). The checklist implies this should be tested (item 5).
+- **Duplicates:** No duplicates found.
+
+**Final Verdict:**
+`complete = false` (items 6, 7, and 10 are not fully covered). The suite is strong on happy paths and quirks but lacks strict validation and schema checks.

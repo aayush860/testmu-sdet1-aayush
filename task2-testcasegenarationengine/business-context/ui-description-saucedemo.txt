@@ -1,0 +1,78 @@
+TARGET: Sauce Demo / Swag Labs (Login + Inventory/Dashboard)
+Base URL: https://www.saucedemo.com
+
+NOTE ON SOURCE: This site is a JS-rendered SPA, and the browser tool wasn't able to
+render it live in this session (Chrome extension not connected). This description is
+based on well-established, publicly documented behavior of this widely used QA practice
+site (it has been stable and unchanged for years). Recommend a quick manual sanity check
+against the live site before finalizing prompts — flag anything that doesn't match.
+
+LOGIN PAGE (index.html / "/")
+  Fields: username (input#user-name), password (input#password), Login button
+  (input#login-button). Error banner appears above the form on failure
+  (data-test="error").
+
+  Standard test accounts (password is "secret_sauce" for all):
+    standard_user            - normal login, full access
+    locked_out_user          - login blocked, shows:
+                                "Epic sadface: Sorry, this user has been locked out."
+                                (this is the closest thing to a brute-force/lockout
+                                scenario on this demo — it's a static locked account,
+                                not a dynamic lockout-after-N-attempts mechanism, so
+                                brute-force test cases can be generated/documented but
+                                not executed as true brute-force against this target)
+    problem_user              - logs in fine, but product images are broken/wrong
+                                (useful for visual/data-accuracy negative cases)
+    performance_glitch_user   - logs in fine but with an artificial delay (useful for
+                                performance/timeout-adjacent test cases)
+    error_user                 - logs in fine, triggers UI errors on certain actions
+                                (e.g. cart interactions)
+    visual_user                - logs in fine, has visual/layout bugs
+
+  Invalid credentials (wrong user/pass combo) error text:
+    "Epic sadface: Username and password do not match any user in this service"
+  Empty username: "Epic sadface: Username is required"
+  Empty password: "Epic sadface: Password is required"
+
+  GAPS vs. the ticket's Login scenarios (flag these, don't fake them):
+    - No real "forgot password" flow exists on this demo.
+    - No session-expiry/timeout mechanism exists (sessions don't naturally expire).
+    - No true brute-force lockout counter — only the one static locked_out_user.
+  These three should be generated as documented-but-not-executable test cases, or
+  written against expected/typical behavior for a login system and explicitly marked
+  as not runnable against this target.
+
+INVENTORY / DASHBOARD PAGE (inventory.html, requires login)
+  Header: "Products" title, hamburger menu (button#react-burger-menu-btn) containing
+  links: All Items, About, Logout, Reset App State. Cart icon top-right
+  (.shopping_cart_link) with a numeric badge showing item count.
+
+  Sort control: dropdown (select.product_sort_container) with four options —
+  "Name (A to Z)", "Name (Z to A)", "Price (low to high)", "Price (high to low)".
+  This is the direct target for "filter/sort behavior" test cases.
+
+  Product grid: 6 fixed products, each rendered as a card with image, name (clickable,
+  links to a detail page), price, short description, and an "Add to cart" / "Remove"
+  toggle button. Products: Sauce Labs Backpack, Sauce Labs Bike Light, Sauce Labs Bolt
+  T-Shirt, Sauce Labs Fleece Jacket, Sauce Labs Onesie, Test.allTheThings() T-Shirt (Red).
+
+  Data accuracy test cases: compare card price/name against the same product's detail
+  page and against the cart line item after adding it.
+
+  Responsive layout: page uses a fairly basic responsive layout (reflows at mobile
+  widths) but has no distinct mobile-specific UI — test at a couple of breakpoints
+  (e.g. 375px, 768px, 1280px) for layout breakage rather than expecting a redesigned
+  mobile experience.
+
+  GAPS vs. the ticket's Dashboard scenarios:
+    - No real permission/role-based visibility exists. All standard-behaving accounts
+      (standard_user, problem_user, performance_glitch_user, error_user, visual_user)
+      see the identical product set and controls — the only account-based differences
+      are the simulated bugs described above, not access control. Permission-based
+      visibility test cases should be generated against expected/typical RBAC behavior
+      for a dashboard and marked as not executable against this target, same treatment
+      as the Login gaps above.
+
+  "Widget loading" (per the ticket's Dashboard wording) maps to: product card images
+  loading correctly (broken for problem_user), and page load without console errors
+  (error_user surfaces some deliberately).

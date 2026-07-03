@@ -1,0 +1,74 @@
+TARGET: Restful Booker API
+Base URL: https://restful-booker.herokuapp.com
+Source: https://restful-booker.herokuapp.com/apidoc/index.html (fetched live)
+
+PURPOSE
+A hotel booking REST API used for API test automation practice. Manages "booking"
+resources (a guest's room reservation) plus a token-based auth endpoint and a health
+check. Used here as the API target for TestMu AI's regression test generation (Task 2)
+and API test automation (Task 1/3).
+
+AUTHENTICATION
+POST /auth
+  Body: { "username": "admin", "password": "password123" }
+  Response 200: { "token": "<token>" }
+  Notes: default credentials are the literal values above (public demo, not secret).
+  The returned token is used to authorize PUT/PATCH/DELETE on /booking/:id, either via:
+    - Cookie header: "Cookie: token=<token>"
+    - Basic auth header: "Authorization: Basic <base64(admin:password123)>"
+  Wrong username/password on /auth returns 200 with a "Bad credentials" body rather than
+  a 4xx status (known quirk — worth a test case that explicitly checks this).
+
+ENDPOINTS
+
+GET /ping
+  Health check. Success: 201 Created, no body validation needed.
+
+POST /booking  (no auth required)
+  Creates a booking.
+  Body fields (all required per docs, but API is lenient about missing fields in
+  practice — worth testing):
+    firstname (string), lastname (string), totalprice (number),
+    depositpaid (boolean),
+    bookingdates: { checkin (date, CCYY-MM-DD), checkout (date, CCYY-MM-DD) },
+    additionalneeds (string)
+  Response 200: { "bookingid": <number>, "booking": { ...same fields... } }
+  Also accepts Content-Type: text/xml and application/x-www-form-urlencoded, and
+  Accept: application/xml for XML responses — useful for schema/content-negotiation
+  test cases.
+
+GET /booking
+  Returns array of booking IDs: [{ "bookingid": 1 }, ...]
+  Optional query filters: firstname, lastname, checkin, checkout (date format
+  CCYY-MM-DD). checkin/checkout filter as "greater than or equal to".
+
+GET /booking/:id
+  Returns the full booking object for a given id (no auth required).
+  Response 200 with booking fields as above.
+  Invalid/non-existent id: 404 Not Found.
+
+PUT /booking/:id  (auth required — Cookie token or Basic auth)
+  Full update, all booking fields required in body (same shape as POST).
+  Response 200 with the updated booking object.
+  Missing/invalid auth: 403 Forbidden.
+
+PATCH /booking/:id  (auth required)
+  Partial update — any subset of booking fields.
+  Response 200 with the updated booking object.
+  Missing/invalid auth: 403 Forbidden.
+
+DELETE /booking/:id  (auth required)
+  Response: 201 Created (not 200 — known quirk, worth a schema/status-code test case).
+  Missing/invalid auth: 403 Forbidden.
+  Deleting a non-existent id: 405 Method Not Allowed (known quirk, not 404).
+
+KNOWN QUIRKS / GAPS (relevant for the "error handling 4xx/5xx" and "rate limiting"
+requirements in the ticket — flag these explicitly in prompts/notes rather than
+assuming standard REST behavior):
+  - No rate limiting is implemented on this public instance. Rate-limiting test cases
+    can be generated/documented but won't be executable against the live target.
+  - Auth failures return 403, not 401.
+  - DELETE on a missing id returns 405, not 404.
+  - /auth with bad credentials returns 200, not 401.
+  - Field validation on POST /booking is inconsistent (some invalid types are silently
+    accepted) — good source of edge-case test material for schema validation.

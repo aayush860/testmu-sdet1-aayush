@@ -1,0 +1,308 @@
+# **Sauce Demo / Swag Labs Regression Test Plan**
+
+---
+
+## **Login Page: Authentication & Validation**
+Covers all login attempts, field validation, error messaging, and account-specific behaviors. These are P1 — login is the gateway to all other functionality.
+
+- GET /: load login page - page renders with username field, password field, and login button visible and enabled
+- POST / (via form submission): login with standard_user and correct password - redirects to /inventory with no errors
+- POST /: login with locked_out_user and correct password - shows error banner "Epic sadface: Sorry, this user has been locked out."
+- POST /: login with problem_user and correct password - redirects to /inventory with no errors (despite later visual bugs)
+- POST /: login with performance_glitch_user and correct password - redirects to /inventory after a noticeable delay (simulated performance issue)
+- POST /: login with error_user and correct password - redirects to /inventory with no immediate errors (errors surface later on actions)
+- POST /: login with visual_user and correct password - redirects to /inventory with no immediate errors (layout issues surface later)
+- POST /: login with valid username and wrong password - shows error banner "Epic sadface: Username and password do not match any user in this service"
+- POST /: login with wrong username and correct password - shows error banner "Epic sadface: Username and password do not match any user in this service"
+- POST /: login with wrong username and wrong password - shows error banner "Epic sadface: Username and password do not match any user in this service"
+- POST /: login with empty username and valid password - shows error banner "Epic sadface: Username is required"
+- POST /: login with valid username and empty password - shows error banner "Epic sadface: Password is required"
+- POST /: login with empty username and empty password - shows error banner "Epic sadface: Username is required" (username takes precedence)
+- POST /: login with username containing leading/trailing spaces - trims spaces and logs in successfully if credentials are otherwise valid
+- POST /: login with password containing leading/trailing spaces - treats spaces as literal characters (does not trim) and fails if not exact match
+- POST /: login with username in mixed case (e.g. "Standard_User") - fails with "do not match" error (case-sensitive)
+- POST /: login with password in mixed case - fails with "do not match" error (case-sensitive)
+- POST /: login with HTML/script injection in username field - sanitizes input and shows "do not match" error (no XSS)
+- POST /: login with HTML/script injection in password field - sanitizes input and shows "do not match" error (no XSS)
+- POST /: submit login form via keyboard (Enter key) - behaves identically to button click
+- POST /: submit login form with disabled JavaScript - shows a static page or browser-native "JavaScript required" message (no graceful fallback)
+- POST /: rapid repeated login attempts with standard_user - no lockout or throttling (static demo, no brute-force protection)
+- POST /: login with non-existent account (e.g. "fake_user") - shows "do not match" error (no distinction between wrong user vs. wrong password)
+- GET /inventory directly without login - redirects to / with no error (no deep linking)
+- GET / after successful login - redirects to /inventory (session persists)
+
+---
+
+## **Login Page: Documented-but-Not-Executable Scenarios**
+Covers expected behaviors for a typical login system that are not implemented in this demo. These are P2 — important for completeness but not runnable against this target.
+
+- POST /: forgot password link clicked - navigates to a password recovery flow (not present in demo)
+- POST /: session expires after inactivity - redirects to login with "session expired" message (no session expiry in demo)
+- POST /: account locked after 5 failed attempts - shows "account locked" error (only static locked_out_user exists)
+- POST /: CAPTCHA appears after 3 failed attempts - CAPTCHA challenge presented (no CAPTCHA in demo)
+- POST /: login with 2FA code - prompts for second factor (no 2FA in demo)
+
+---
+
+## **Inventory Page: Core Functionality & Navigation**
+Covers successful login, page load, header interactions, and basic cart operations. These are P1 — foundational to all other dashboard functionality.
+
+- GET /inventory: load page after login with standard_user - renders "Products" title, 6 product cards, sort dropdown, cart icon, and hamburger menu
+- GET /inventory: load page after login with problem_user - renders page but with broken/mismatched product images
+- GET /inventory: load page after login with performance_glitch_user - renders page after a noticeable delay
+- GET /inventory: load page after login with error_user - renders page but triggers console errors on cart interactions
+- GET /inventory: load page after login with visual_user - renders page but with layout quirks (e.g. misaligned elements)
+- GET /inventory: click hamburger menu - expands to show "All Items", "About", "Logout", "Reset App State" links
+- GET /inventory: click "Logout" in hamburger menu - redirects to / and clears session
+- GET /inventory: click "Reset App State" in hamburger menu - resets cart to empty and product buttons to "Add to cart"
+- GET /inventory: click "About" in hamburger menu - navigates to Sauce Labs corporate site (external link)
+- GET /inventory: click "All Items" in hamburger menu - reloads /inventory (no change)
+- GET /inventory: click cart icon - navigates to /cart with no items (if cart is empty)
+- GET /inventory: click product name link - navigates to product detail page (e.g. /inventory-item.html?id=4)
+- GET /inventory: click "Add to cart" on a product - button text changes to "Remove" and cart badge increments by 1
+- GET /inventory: click "Remove" on a product - button text changes to "Add to cart" and cart badge decrements by 1
+- GET /inventory: add all 6 products to cart - cart badge shows "6"
+- GET /inventory: remove all 6 products from cart - cart badge disappears (shows "0" or nothing)
+- GET /inventory: add a product, then reset app state - cart badge resets to 0 and button reverts to "Add to cart"
+- GET /inventory: add a product, then logout and log back in - cart persists (session-based cart)
+- GET /inventory: add a product, then refresh page - cart state persists
+- GET /inventory: navigate to /cart, then back to /inventory - cart state persists
+
+---
+
+## **Inventory Page: Sorting & Filtering**
+Covers the sort dropdown and its impact on product ordering. These are P1 — critical for data accuracy and user experience.
+
+- GET /inventory: sort dropdown set to "Name (A to Z)" - products display in alphabetical order: Backpack, Bike Light, Bolt T-Shirt, Fleece Jacket, Onesie, Test.allTheThings() T-Shirt
+- GET /inventory: sort dropdown set to "Name (Z to A)" - products display in reverse alphabetical order: Test.allTheThings() T-Shirt, Onesie, Fleece Jacket, Bolt T-Shirt, Bike Light, Backpack
+- GET /inventory: sort dropdown set to "Price (low to high)" - products display in ascending price order: Onesie ($7.99), Bike Light ($9.99), Bolt T-Shirt ($15.99), Test.allTheThings() T-Shirt ($15.99), Backpack ($29.99), Fleece Jacket ($49.99)
+- GET /inventory: sort dropdown set to "Price (high to low)" - products display in descending price order: Fleece Jacket ($49.99), Backpack ($29.99), Bolt T-Shirt ($15.99), Test.allTheThings() T-Shirt ($15.99), Bike Light ($9.99), Onesie ($7.99)
+- GET /inventory: sort dropdown changed via keyboard (arrow keys) - updates product order immediately
+- GET /inventory: sort dropdown changed via mouse click - updates product order immediately
+- GET /inventory: sort dropdown set to an invalid value via dev tools - defaults to "Name (A to Z)" and shows no error
+- GET /inventory: sort dropdown disabled via dev tools - no sorting occurs, products remain in default order
+- GET /inventory: sort dropdown removed via dev tools - products remain in default order, no errors
+
+---
+
+## **Inventory Page: Data Accuracy & Consistency**
+Covers consistency between product cards, detail pages, and cart line items. These are P1 — critical for trust in the application.
+
+- GET /inventory: Sauce Labs Backpack card - displays name "Sauce Labs Backpack", price "$29.99", and correct image
+- GET /inventory-item.html?id=4: Sauce Labs Backpack detail page - displays name "Sauce Labs Backpack", price "$29.99", and correct image
+- GET /cart: Sauce Labs Backpack in cart - displays name "Sauce Labs Backpack", price "$29.99", and correct image
+- GET /inventory: Sauce Labs Bike Light card - displays name "Sauce Labs Bike Light", price "$9.99", and correct image
+- GET /inventory-item.html?id=0: Sauce Labs Bike Light detail page - displays name "Sauce Labs Bike Light", price "$9.99", and correct image
+- GET /cart: Sauce Labs Bike Light in cart - displays name "Sauce Labs Bike Light", price "$9.99", and correct image
+- GET /inventory: Sauce Labs Bolt T-Shirt card - displays name "Sauce Labs Bolt T-Shirt", price "$15.99", and correct image
+- GET /inventory-item.html?id=1: Sauce Labs Bolt T-Shirt detail page - displays name "Sauce Labs Bolt T-Shirt", price "$15.99", and correct image
+- GET /cart: Sauce Labs Bolt T-Shirt in cart - displays name "Sauce Labs Bolt T-Shirt", price "$15.99", and correct image
+- GET /inventory: Sauce Labs Fleece Jacket card - displays name "Sauce Labs Fleece Jacket", price "$49.99", and correct image
+- GET /inventory-item.html?id=5: Sauce Labs Fleece Jacket detail page - displays name "Sauce Labs Fleece Jacket", price "$49.99", and correct image
+- GET /cart: Sauce Labs Fleece Jacket in cart - displays name "Sauce Labs Fleece Jacket", price "$49.99", and correct image
+- GET /inventory: Sauce Labs Onesie card - displays name "Sauce Labs Onesie", price "$7.99", and correct image
+- GET /inventory-item.html?id=2: Sauce Labs Onesie detail page - displays name "Sauce Labs Onesie", price "$7.99", and correct image
+- GET /cart: Sauce Labs Onesie in cart - displays name "Sauce Labs Onesie", price "$7.99", and correct image
+- GET /inventory: Test.allTheThings() T-Shirt (Red) card - displays name "Test.allTheThings() T-Shirt (Red)", price "$15.99", and correct image
+- GET /inventory-item.html?id=3: Test.allTheThings() T-Shirt (Red) detail page - displays name "Test.allTheThings() T-Shirt (Red)", price "$15.99", and correct image
+- GET /cart: Test.allTheThings() T-Shirt (Red) in cart - displays name "Test.allTheThings() T-Shirt (Red)", price "$15.99", and correct image
+- GET /inventory: problem_user views product cards - images are broken or mismatched (e.g. Backpack shows Bike Light image)
+- GET /inventory-item.html?id=4: problem_user views Sauce Labs Backpack detail page - image is broken or mismatched
+- GET /cart: problem_user views Sauce Labs Backpack in cart - image is broken or mismatched
+
+---
+
+## **Inventory Page: Responsive Layout & Visuals**
+Covers layout behavior at different viewport widths. These are P2 — important for accessibility and cross-device compatibility.
+
+- GET /inventory: viewport width 375px (mobile) - product grid reflows to 1 column, no horizontal scrolling, all elements visible
+- GET /inventory: viewport width 768px (tablet) - product grid reflows to 2 columns, no horizontal scrolling, all elements visible
+- GET /inventory: viewport width 1280px (desktop) - product grid displays 3 columns, no horizontal scrolling, all elements visible
+- GET /inventory: viewport width 375px, hamburger menu clicked - menu expands downward without overlapping other elements
+- GET /inventory: viewport width 375px, sort dropdown opened - dropdown expands downward without overlapping other elements
+- GET /inventory: viewport width 375px, cart icon clicked - navigates to /cart without layout breakage
+- GET /inventory: visual_user views page at 375px - layout quirks present (e.g. misaligned buttons, overlapping text)
+- GET /inventory: visual_user views page at 768px - layout quirks present (e.g. inconsistent spacing, font issues)
+- GET /inventory: visual_user views page at 1280px - layout quirks present (e.g. stretched images, broken grid)
+- GET /inventory: zoom level 200% - text remains readable, no overlapping elements, no horizontal scrolling
+- GET /inventory: high-contrast mode enabled - all text and interactive elements remain visible and usable
+
+---
+
+## **Inventory Page: Error Handling & Edge Cases**
+Covers unexpected or malformed interactions. These are P2 — important for robustness and security.
+
+- GET /inventory: navigate to page without login - redirects to / with no error
+- GET /inventory: navigate to page with invalid session - redirects to / with no error
+- GET /inventory: manipulate product ID in URL (e.g. /inventory-item.html?id=99) - shows 404 or redirects to /inventory
+- GET /inventory: manipulate cart badge via dev tools (e.g. set to 999) - badge updates but cart remains empty (no functional impact)
+- GET /inventory: disable product images via dev tools - alt text displays, no errors
+- GET /inventory: remove product cards via dev tools - page renders without errors, cart interactions still work
+- GET /inventory: remove sort dropdown via dev tools - products remain in default order, no errors
+- GET /inventory: remove cart icon via dev tools - no cart access, no errors
+- GET /inventory: remove hamburger menu via dev tools - no menu access, no errors
+- GET /inventory: inject malformed data into localStorage (cart state) - page loads with empty cart, no errors
+- GET /inventory: inject malformed data into sessionStorage - page loads with empty cart, no errors
+- GET /inventory: simulate network error during page load - shows error page or blank screen (no graceful fallback)
+- GET /inventory: simulate slow network during page load - page loads progressively, no errors
+- GET /inventory: error_user adds product to cart - triggers console errors (simulated bug)
+- GET /inventory: error_user removes product from cart - triggers console errors (simulated bug)
+- GET /inventory: error_user clicks sort dropdown - triggers console errors (simulated bug)
+
+---
+
+## **Inventory Page: Documented-but-Not-Executable Scenarios**
+Covers expected behaviors for a typical dashboard that are not implemented in this demo. These are P3 — important for completeness but not runnable against this target.
+
+- GET /inventory: user with "viewer" role - sees product grid but no "Add to cart" buttons
+- GET /inventory: user with "admin" role - sees product grid plus admin controls (e.g. edit product)
+- GET /inventory: user with "warehouse" role - sees product grid with stock levels
+- GET /inventory: user with no permissions - redirected to access-denied page
+- GET /inventory: user with expired subscription - sees banner "Your subscription has expired"
+- GET /inventory: user with trial account - sees banner "Trial expires in 3 days"
+- GET /inventory: user with low inventory - sees "Low stock" badge on products
+- GET /inventory: user with backordered items - sees "Backordered" status on products
+- GET /inventory: user with regional pricing - sees prices in local currency
+- GET /inventory: user with regional availability - sees only products available in their region
+- GET /inventory: user with personalized recommendations - sees "Recommended for you" section
+- GET /inventory: user with saved filters - sees filters pre-applied
+- GET /inventory: user with saved sort - sees sort pre-applied
+- GET /inventory: user with dark mode enabled - sees dark-themed UI
+- GET /inventory: user with accessibility preferences - sees high-contrast or large-text UI
+
+---
+
+## **Product Detail Page: Core Functionality**
+Covers navigation to and interactions on individual product pages. These are P2 — important for user flow but not critical to cart operations.
+
+- GET /inventory-item.html?id=4: load Sauce Labs Backpack detail page - displays name, price, description, image, and "Add to cart" button
+- GET /inventory-item.html?id=0: load Sauce Labs Bike Light detail page - displays name, price, description, image, and "Add to cart" button
+- GET /inventory-item.html?id=1: load Sauce Labs Bolt T-Shirt detail page - displays name, price, description, image, and "Add to cart" button
+- GET /inventory-item.html?id=5: load Sauce Labs Fleece Jacket detail page - displays name, price, description, image, and "Add to cart" button
+- GET /inventory-item.html?id=2: load Sauce Labs Onesie detail page - displays name, price, description, image, and "Add to cart" button
+- GET /inventory-item.html?id=3: load Test.allTheThings() T-Shirt (Red) detail page - displays name, price, description, image, and "Add to cart" button
+- GET /inventory-item.html?id=4: click "Add to cart" - button text changes to "Remove" and cart badge increments by 1
+- GET /inventory-item.html?id=4: click "Remove" - button text changes to "Add to cart" and cart badge decrements by 1
+- GET /inventory-item.html?id=4: click product name - no action (no link)
+- GET /inventory-item.html?id=4: click "Back to products" - navigates to /inventory
+- GET /inventory-item.html?id=4: problem_user views page - image is broken or mismatched
+- GET /inventory-item.html?id=4: error_user adds product to cart - triggers console errors (simulated bug)
+- GET /inventory-item.html?id=4: navigate to page without login - redirects to / with no error
+- GET /inventory-item.html?id=4: manipulate product ID in URL (e.g. id=99) - shows 404 or redirects to /inventory
+
+---
+
+## **Cart Page: Core Functionality**
+Covers cart interactions, item management, and checkout flow. These are P1 — critical for purchase completion.
+
+- GET /cart: load cart with no items - displays "Your cart is empty" and "Continue Shopping" button
+- GET /cart: load cart with 1 item - displays item name, price, quantity, description, image, and "Remove" button
+- GET /cart: load cart with 6 items - displays all items in a list, no pagination
+- GET /cart: click "Remove" on an item - item disappears and cart badge decrements by 1
+- GET /cart: click "Continue Shopping" - navigates to /inventory
+- GET /cart: click "Checkout" with items in cart - navigates to /checkout-step-one
+- GET /cart: click "Checkout" with empty cart - shows error "Cart is empty" (no navigation)
+- GET /cart: add item via /inventory, then navigate to /cart - item persists in cart
+- GET /cart: remove item via /cart, then navigate to /inventory - item button reverts to "Add to cart"
+- GET /cart: reset app state - cart empties, no items displayed
+- GET /cart: logout and log back in - cart persists (session-based)
+- GET /cart: refresh page - cart state persists
+- GET /cart: problem_user views items - images are broken or mismatched
+- GET /cart: error_user removes item - triggers console errors (simulated bug)
+- GET /cart: error_user clicks "Checkout" - triggers console errors (simulated bug)
+- GET /cart: navigate to page without login - redirects to / with no error
+
+---
+
+## **Checkout Flow: Core Functionality**
+Covers the multi-step checkout process. These are P1 — critical for purchase completion.
+
+- GET /checkout-step-one: load checkout step one - displays first name, last name, postal code fields, and "Continue" button
+- POST /checkout-step-one: submit with all fields valid - navigates to /checkout-step-two
+- POST /checkout-step-one: submit with empty first name - shows error "First Name is required"
+- POST /checkout-step-one: submit with empty last name - shows error "Last Name is required"
+- POST /checkout-step-one: submit with empty postal code - shows error "Postal Code is required"
+- POST /checkout-step-one: submit with HTML/script injection in fields - sanitizes input and shows validation errors (no XSS)
+- GET /checkout-step-two: load checkout step two - displays cart items, payment info, shipping info, subtotal, tax, and total
+- GET /checkout-step-two: click "Cancel" - navigates to /inventory and clears checkout data
+- GET /checkout-step-two: click "Finish" - navigates to /checkout-complete and clears cart
+- GET /checkout-complete: load checkout complete - displays "Thank you for your order!" and "Back Home" button
+- GET /checkout-complete: click "Back Home" - navigates to /inventory
+- GET /checkout-complete: refresh page - displays order confirmation again (no resubmission)
+- GET /checkout-step-one: navigate to page without items in cart - redirects to /cart with no error
+- GET /checkout-step-two: navigate to page without completing step one - redirects to /checkout-step-one with no error
+- GET /checkout-complete: navigate to page without completing checkout - redirects to /cart with no error
+- GET /checkout-step-one: error_user submits form - triggers console errors (simulated bug)
+- GET /checkout-step-two: error_user clicks "Finish" - triggers console errors (simulated bug)
+
+---
+
+## **End-to-End Scenarios: Full User Journeys**
+Covers complete workflows from login to purchase. These are P1 — critical for validating the full user experience.
+
+- Login as standard_user → add Sauce Labs Backpack to cart → navigate to cart → proceed to checkout → enter valid info → complete purchase - navigates to /checkout-complete with order confirmation
+- Login as standard_user → add Sauce Labs Backpack and Bike Light to cart → navigate to cart → remove Bike Light → proceed to checkout → enter valid info → complete purchase - navigates to /checkout-complete with Backpack only
+- Login as standard_user → add all 6 products to cart → navigate to cart → proceed to checkout → enter valid info → complete purchase - navigates to /checkout-complete with all 6 items
+- Login as standard_user → add Sauce Labs Backpack to cart → reset app state → navigate to cart - cart is empty
+- Login as standard_user → add Sauce Labs Backpack to cart → logout → login as standard_user → navigate to cart - cart contains Backpack (session persists)
+- Login as problem_user → add Sauce Labs Backpack to cart → navigate to cart → proceed to checkout → enter valid info → complete purchase - navigates to /checkout-complete with broken image but successful order
+- Login as performance_glitch_user → add Sauce Labs Backpack to cart → navigate to cart - page loads after delay, cart contains Backpack
+- Login as error_user → add Sauce Labs Backpack to cart → navigate to cart → proceed to checkout - triggers console errors but completes flow
+- Login as visual_user → add Sauce Labs Backpack to cart → navigate to cart - layout quirks present but cart contains Backpack
+
+---
+
+## **Performance & Load Testing Adjacent**
+Covers performance-related observations and edge cases. These are P2 — important for scalability but not critical for basic functionality.
+
+- GET /inventory: performance_glitch_user page load - artificial delay observed (simulated performance issue)
+- GET /inventory: standard_user page load - no artificial delay, loads in < 2 seconds
+- GET /inventory: rapid repeated page loads - no degradation in load time
+- GET /inventory: rapid repeated cart additions/removals - no degradation in response time
+- GET /inventory: rapid repeated sort changes - no degradation in response time
+- GET /inventory: 10+ items in cart (via dev tools) - no degradation in cart rendering
+- GET /inventory: 100+ items in cart (via dev tools) - potential slowdown in cart rendering (not a real scenario, but useful for stress)
+- GET /inventory: slow network simulation - page loads progressively, no errors
+- GET /inventory: offline mode - shows "No internet" or "Offline" message (no graceful fallback)
+- GET /inventory: high CPU load simulation - page remains responsive, no errors
+
+---
+
+## **Security & Input Validation**
+Covers security-related edge cases and input sanitization. These are P2 — important for preventing exploits.
+
+- POST /: login with SQL injection in username (e.g. ' OR '1'='1) - shows "do not match" error (no SQLi)
+- POST /: login with SQL injection in password - shows "do not match" error (no SQLi)
+- POST /: login with XSS in username (e.g. <script>alert(1)</script>) - sanitizes input, shows "do not match" error (no XSS)
+- POST /: login with XSS in password - sanitizes input, shows "do not match" error (no XSS)
+- POST /checkout-step-one: submit with XSS in first name - sanitizes input, shows validation error (no XSS)
+- POST /checkout-step-one: submit with XSS in last name - sanitizes input, shows validation error (no XSS)
+- POST /checkout-step-one: submit with XSS in postal code - sanitizes input, shows validation error (no XSS)
+- GET /inventory: manipulate localStorage (cart state) with malformed data - page loads with empty cart, no errors
+- GET /inventory: manipulate sessionStorage with malformed data - page loads with empty cart, no errors
+- GET /inventory: manipulate URL parameters (e.g. ?debug=true) - no sensitive data exposed, no errors
+- GET /inventory: manipulate product IDs in URL - no unauthorized access to products, no errors
+- GET /inventory: disable cookies - redirects to / with no error (no session persistence)
+- GET /inventory: disable localStorage - cart state resets on refresh, no errors
+- GET /inventory: disable sessionStorage - cart state resets on refresh, no errors
+
+---
+
+## **Accessibility & Compliance**
+Covers basic accessibility checks. These are P2 — important for inclusivity and legal compliance.
+
+- GET /: login page - all form fields have associated labels, no missing alt text, keyboard-navigable
+- GET /inventory: inventory page - all interactive elements have accessible names, no missing alt text, keyboard-navigable
+- GET /inventory: inventory page - screen reader announces product names, prices, and button states
+- GET /inventory: inventory page - high-contrast mode enabled, all text and interactive elements remain visible
+- GET /inventory: inventory page - zoom level 200%, no overlapping elements, no horizontal scrolling
+- GET /inventory: inventory page - keyboard navigation follows logical tab order
+- GET /inventory: inventory page - all images have meaningful alt text (e.g. "Sauce Labs Backpack")
+- GET /inventory: inventory page - all buttons have discernible text (no icon-only buttons without labels)
+- GET /inventory: inventory page - all form controls have associated labels (e.g. sort dropdown)
+- GET /cart: cart page - all interactive elements have accessible names, no missing alt text, keyboard-navigable
+- GET /checkout-step-one: checkout page - all form fields have associated labels, keyboard-navigable
+- GET /: login page - error messages are announced by screen readers
+- GET /inventory: inventory page - error messages (e.g. from error_user) are announced by screen readers
+- GET /: login page - sufficient color contrast for all text and interactive elements
+- GET /inventory: inventory page - sufficient color contrast for all text and interactive elements
