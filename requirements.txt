@@ -2,9 +2,15 @@ pytest
 pytest-bdd
 pytest-html
 playwright
+pytest-playwright
 requests
 pydantic
+jsonschema
 langchain
+langchain-core
+langchain-google-genai
+langchain-ollama
+langchain-mistralai
 langchain-anthropic
 anthropic
 python-dotenv

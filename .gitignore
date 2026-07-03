@@ -7,3 +7,6 @@ venv/
 test-results/
 playwright-report/
 .DS_Store
+SESSION-CONTEXT.md
+.idea/
+reports/failure-analysis/report.html

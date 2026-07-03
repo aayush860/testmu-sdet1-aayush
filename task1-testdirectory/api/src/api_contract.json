@@ -1,0 +1,13 @@
+{
+  "base_url": "https://restful-booker.herokuapp.com",
+  "endpoints": {
+    "ping":                   {"method": "GET",    "path": "/ping"},
+    "create_token":           {"method": "POST",   "path": "/auth"},
+    "get_booking_ids":        {"method": "GET",    "path": "/booking"},
+    "get_booking":            {"method": "GET",    "path": "/booking/{booking_id}"},
+    "create_booking":         {"method": "POST",   "path": "/booking"},
+    "update_booking":         {"method": "PUT",    "path": "/booking/{booking_id}"},
+    "partial_update_booking": {"method": "PATCH",  "path": "/booking/{booking_id}"},
+    "delete_booking":         {"method": "DELETE", "path": "/booking/{booking_id}"}
+  }
+}
